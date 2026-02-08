@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Client Lead CRM</title>
+</head>
+<body>
+  <h2>Client Lead Management</h2>
+
+  <form id="leadForm">
+    <input type="text" id="name" placeholder="Client Name" required />
+    <input type="email" id="email" placeholder="Email" required />
+    <button type="submit">Add Lead</button>
+  </form>
+
+  <h3>Leads</h3>
+  <ul id="leadList" style="list-style: none; padding: 0;"></ul>
+
+  <script>
+    const API = "http://localhost:5000";
+
+    // Load leads on page load
+    window.onload = async () => {
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(API + "/api/leads", {
+        headers: {
+          "Authorization": token
+        }
+      });
+
+      const leads = await res.json();
+      const list = document.getElementById("leadList");
+      list.innerHTML = "";
+
+      leads.forEach(lead => {
+        const li = document.createElement("li");
+        li.textContent = lead.name + " - " + lead.email;
+        list.appendChild(li);
+      });
+    };
+
+    // Add new lead
+    document.getElementById("leadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const token = localStorage.getItem("token");
+
+      await fetch(API + "/api/leads", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": token
+        },
+        body: JSON.stringify({ name, email })
+      });
+
+      location.reload();
+    });
+  </script>
+</body>
+</html>
